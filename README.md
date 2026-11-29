@@ -14,6 +14,8 @@ A lightweight server-driven table for Laravel using Blade and HTMX.
 
 The package renders the table fragment on the server. Search, sorting, and pagination are normal Laravel query work; HTMX swaps the returned fragment into the page.
 
+https://github.com/user-attachments/assets/4ac73da2-d0aa-4559-8e6a-8c86620d6d1b
+
 ## Requirements
 
 - PHP 8.2–8.5
