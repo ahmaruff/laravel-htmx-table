@@ -15,3 +15,5 @@
 
 The domain language used across the package and these docs is defined in the
 [glossary](../GLOSSARY.md). Architecture decisions live in [`adr/`](adr/).
+
+For an LLM-friendly index of this documentation, see [`llms.txt`](../llms.txt).

@@ -1,0 +1,87 @@
+# Laravel Htmx Table
+
+> A lightweight server-driven table for Laravel using Blade and HTMX. Tables are built from Eloquent or Query Builder sources; search, sorting, and pagination are applied on the server, and HTMX swaps the rendered table fragment into the page.
+
+Base URL: https://raw.githubusercontent.com/ahmaruff/laravel-htmx-table/main/
+
+Laravel Htmx Table is a Composer package (`ahmaruff/laravel-htmx-table`) for PHP 8.2–8.5 and Laravel 10–13. It does not bundle HTMX; the host page must load HTMX 1.9+ (2.x recommended).
+
+Important notes:
+
+- The package does not decide when to return a fragment. The host application checks `HtmxTable::isFragmentRequest($request)` and returns `$table->render($request)` for normal HTMX requests, while history-restore requests stay full-page.
+- Cell values are escaped by default. Only an explicit renderer returning `Htmlable` (for example `HtmlString`) produces trusted HTML.
+- Search and sort are whitelisted by column declarations (`searchable()`, `sortable()`); request input cannot select arbitrary database columns.
+- A pagination mode (`paginate()`, `simplePaginate()`, or `cursorPaginate()`) must be selected before rendering.
+- Cursor pagination always adds a deterministic tie-breaker (the model key, or `id` for query-builder sources).
+- Multiple tables can share a page without ids because each fragment targets `closest .htmx-table-wrapper`. Use `id()` only for CSS, JavaScript, or external triggers.
+
+### Minimal example
+
+```php
+use Ahmaruff\HtmxTable\Column;
+use Ahmaruff\HtmxTable\HtmxTable;
+use App\Models\User;
+use Illuminate\Http\Request;
+
+public function index(Request $request)
+{
+    $table = HtmxTable::make(User::query())
+        ->columns([
+            Column::make('name')->searchable()->sortable(),
+            Column::make('email')->searchable()->sortable(),
+            Column::make('created_at')->label('Joined')->sortable(),
+        ])
+        ->paginate(15);
+
+    if (HtmxTable::isFragmentRequest($request)) {
+        return $table->render($request);
+    }
+
+    return view('users.index', ['table' => $table]);
+}
+```
+
+```blade
+<x-htmx-table::table :table="$table" />
+```
+
+## Getting started
+
+- [README](README.md): Overview, requirements, installation, setup, and the full documentation index.
+- [Installation](docs/installation.md): Composer install, publish tags, HTMX and stylesheet setup, and installation verification.
+- [Quickstart](docs/quickstart.md): Build a table, return fragments, render the Blade component, and handle history restore.
+
+## Guides
+
+- [Columns](docs/columns.md): Keys, data keys, labels, searchable/sortable flags, and cell renderers.
+- [Searching and sorting](docs/searching-sorting.md): Grouped OR `LIKE` search, sorting whitelist, table state, query-parameter aliases, and preserved query parameters.
+- [Pagination](docs/pagination.md): Length-aware, simple, and cursor pagination; page numbers; per-page selector; cursor tie-breaker.
+- [Configuration](docs/configuration.md): `per_page`, `pagination.on_each_side`, and `query_params` aliases.
+- [Customization](docs/customization.md): Publish views and CSS, `classes()`, CSS variables, table ids, multiple tables, search debounce, and HTMX attributes.
+- [Custom views](docs/custom-views.md): Structural overrides with `view()`, the view data contract, and required DOM/HTMX attributes.
+- [Localization](docs/localization.md): Application and per-table locales, search placeholder, publishing translations, and translation keys.
+- [Security](docs/security.md): Cell output escaping, search/sort whitelisting, query parameters, and cursor input.
+- [Troubleshooting](docs/troubleshooting.md): Fixes for updates, publishing, targeting, history, focus, styling, and state.
+
+## Reference
+
+- [Domain glossary](GLOSSARY.md): Canonical terms such as table, column, key, data key, table state, table fragment, and table target.
+- [ADR 0001: Server-driven table rendering](docs/adr/0001-server-driven-table.md): Why the package renders fragments on the server instead of shipping a client-side runtime or JSON API.
+- [ADR 0002: Whitelist search and sort state](docs/adr/0002-whitelist-table-state.md): Why only declared searchable/sortable columns are accepted from requests.
+- [ADR 0003: Cursor pagination requires a tie-breaker](docs/adr/0003-cursor-tie-breaker.md): Why cursor mode always adds a deterministic secondary order.
+- [ADR 0004: Cells are escaped unless explicitly trusted](docs/adr/0004-cell-output-trust.md): Why only `Htmlable` renderer output is treated as raw HTML.
+- [ADR 0005: Target table fragments relative to their trigger](docs/adr/0005-relative-table-target.md): Why fragments use `closest .htmx-table-wrapper` instead of global ids.
+- [Changelog](CHANGELOG.md): Release notes and version history.
+- [License](LICENSE.md): MIT license.
+
+## Development
+
+- [Contributing](.github/CONTRIBUTING.md): Contribution process, coding style, setup, lint, and tests.
+- [Testing](docs/testing.md): `composer test`, supported PHP/Laravel matrix, workbench demo, table and HTMX request tests, and 100% type coverage.
+- [Security policy](.github/SECURITY.md): Supported versions and private vulnerability reporting.
+
+## External resources
+
+- [Packagist package](https://packagist.org/packages/ahmaruff/laravel-htmx-table): Installation and version information.
+- [GitHub repository](https://github.com/ahmaruff/laravel-htmx-table): Source code and issue tracker.
+- [HTMX reference](https://htmx.org/reference/): Attributes, headers, events, and configuration used by the table fragment.

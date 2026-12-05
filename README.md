@@ -258,6 +258,7 @@ Then target it explicitly:
 - [Testing](docs/testing.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Domain glossary](GLOSSARY.md)
+- [LLM-friendly documentation index](llms.txt)
 
 ## Changelog
 
